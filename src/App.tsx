@@ -462,7 +462,12 @@ const [screen, setScreen] = useState<Screen>('home')
     { id: 'werkstatt', text: 'Werkstatt wegen Reifenwechsel anrufen', color: 'peach' },
     { id: 'geschenk', text: 'Geschenk für Mama besorgen', color: 'cream' },
   ])
-  const go = (next: Screen) => setScreen(next)
+ const go = (next: Screen) => {
+  if (next === 'home') {
+    localStorage.setItem('lifetickVisited', 'true')
+  }
+  setScreen(next)
+}
   const toggle = (id: string) => setReminders(current => current.map(reminder => reminder.id === id ? {...reminder, completed: !reminder.completed} : reminder))
   const openDetail = (id: string) => { setSelectedId(id); setScreen('detail') }
   const addReminder = (reminder: Reminder) => { setReminders(current => [...current, reminder]); setSelectedId(reminder.id); setScreen('home') }
