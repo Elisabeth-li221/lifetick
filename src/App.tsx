@@ -455,7 +455,7 @@ function Pins({ go, notes, addNote, updateNote, deleteNote }: {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('welcome')
+const [screen, setScreen] = useState<Screen>('home')
   const [reminders, setReminders] = useState<Reminder[]>(initialReminders)
   const [selectedId, setSelectedId] = useState(initialReminders[0].id)
   const [notes, setNotes] = useState<PinNote[]>([
