@@ -1,5 +1,6 @@
 {
-  "description": "An inviting greeting experience that welcomes visitors and offers a simple, friendly starting point for interaction.",
+  "title": "lifetick",
+  "description": "Dein digitaler Begleiter für einen organisierten Alltag.",
   "robots": {
     "index": false
   },
