@@ -92,6 +92,20 @@ function loadReminders(): Reminder[] {
   }
 }
 
+const pinNotesKey = 'lifetickPins'
+
+function loadPinNotes(): PinNote[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(pinNotesKey) ?? '[]')
+    return Array.isArray(saved) ? saved.filter(item =>
+      item && typeof item.id === 'string' && typeof item.text === 'string' &&
+      (item.color === 'peach' || item.color === 'cream' || item.color === 'rose')
+    ) : []
+  } catch {
+    return []
+  }
+}
+
 function remaining(dueAt: string) {
   const total = Math.max(0, new Date(dueAt).getTime() - Date.now())
   return {
@@ -479,7 +493,14 @@ const [screen, setScreen] = useState<Screen>('home')
     }
   }, [reminders])
   const [selectedId, setSelectedId] = useState<string>()
-  const [notes, setNotes] = useState<PinNote[]>([])
+  const [notes, setNotes] = useState<PinNote[]>(loadPinNotes)
+  useEffect(() => {
+    try {
+      localStorage.setItem(pinNotesKey, JSON.stringify(notes))
+    } catch {
+      // Keep Pins usable in memory when storage is unavailable.
+    }
+  }, [notes])
  const go = (next: Screen) => {
   if (next === 'home') {
     localStorage.setItem('lifetickVisited', 'true')
