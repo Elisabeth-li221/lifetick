@@ -438,7 +438,7 @@ function Pins({ go, notes, addNote, updateNote, deleteNote }: {
   return <main className="screen with-nav pins-screen">
     <div className="pins-heading">
       <div><h1>Deine Pins</h1><p>Gedanken, die du nicht vergessen willst.</p></div>
-      <button onClick={openNew}><Icon name="plus" size={20}/> Notiz anpinnen</button>
+      {notes.length > 0 && <button onClick={openNew}><Icon name="plus" size={20}/> Notiz anpinnen</button>}
     </div>
     <section className="pinboard" aria-label="Pinnwand">
       <div className="pinboard-top"><span/><b>LifeTick Pinnwand</b><span/></div>
@@ -446,7 +446,7 @@ function Pins({ go, notes, addNote, updateNote, deleteNote }: {
         {notes.map((note, index) => <button className={`pin-note ${note.color}`} onClick={() => openEdit(note)} key={note.id} style={{transform: `rotate(${index % 2 === 0 ? '-1.5deg' : '1.5deg'})`}}>
           <i className="push-pin"/><span>{note.text}</span><small>Antippen zum Bearbeiten</small>
         </button>)}
-        {notes.length === 0 && <button className="empty-board" onClick={openNew}><Icon name="plus" size={24}/><b>Erste Notiz anpinnen</b></button>}
+        {notes.length === 0 && <button className="empty-board" onClick={openNew}><Icon name="plus" size={24}/><b>Gedanke festhalten</b></button>}
       </div>
     </section>
 
@@ -479,10 +479,7 @@ const [screen, setScreen] = useState<Screen>('home')
     }
   }, [reminders])
   const [selectedId, setSelectedId] = useState<string>()
-  const [notes, setNotes] = useState<PinNote[]>([
-    { id: 'werkstatt', text: 'Werkstatt wegen Reifenwechsel anrufen', color: 'peach' },
-    { id: 'geschenk', text: 'Geschenk für Mama besorgen', color: 'cream' },
-  ])
+  const [notes, setNotes] = useState<PinNote[]>([])
  const go = (next: Screen) => {
   if (next === 'home') {
     localStorage.setItem('lifetickVisited', 'true')
