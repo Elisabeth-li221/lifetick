@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import mouseClock from './assets/mouse-clock.png'
 import mousePeeking from './assets/mouse-peeking.png'
 import mouseRunning from './assets/mouse-running.png'
@@ -77,13 +77,20 @@ function Mouse({ variant }: { variant: MouseVariant }) {
   />
 }
 
-const futureDate = (milliseconds: number) => new Date(Date.now() + milliseconds).toISOString()
+const reminderKey = 'lifetickReminders'
 
-const initialReminders: Reminder[] = [
-  { id: 'uni', title: 'Uni-Abgabe', sub: 'Seminararbeit hochladen', dueAt: futureDate(2 * 60 * 60 * 1000 + 14 * 60 * 1000 + 18 * 1000), completed: false, category: 'Uni' },
-  { id: 'ausweis', title: 'Personalausweis läuft ab', sub: 'Dokument erneuern', dueAt: futureDate(10 * 24 * 60 * 60 * 1000), completed: false, category: 'Organisieren' },
-  { id: 'tuev', title: 'TÜV Auto', sub: 'Termin vereinbaren', dueAt: futureDate(21 * 24 * 60 * 60 * 1000), completed: false, category: 'Arbeit' },
-]
+function loadReminders(): Reminder[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(reminderKey) ?? '[]')
+    return Array.isArray(saved) ? saved.filter(item =>
+      item && typeof item.id === 'string' && typeof item.title === 'string' &&
+      typeof item.sub === 'string' && typeof item.category === 'string' &&
+      typeof item.completed === 'boolean' && Number.isFinite(Date.parse(item.dueAt))
+    ) : []
+  } catch {
+    return []
+  }
+}
 
 function remaining(dueAt: string) {
   const total = Math.max(0, new Date(dueAt).getTime() - Date.now())
@@ -184,8 +191,14 @@ function Home({ go, reminders, toggle, openDetail }: { go: (s: Screen) => void; 
           <div className="progress"><i style={{width: `${Math.max(12, 96 - i * 25)}%`}}/></div>
         </button>
       })}
-      {open.length === 0 && <div className="empty-state"><Icon name="check" size={24}/><b>Alles erledigt!</b><span>Lege über + eine neue Erinnerung an.</span></div>}
-      <button className="completed" onClick={() => setShowCompleted(value => !value)}>Erledigt ({completed.length})<span className={showCompleted ? 'rotate' : ''}><Icon name="chevron" size={17}/></span></button>
+      {reminders.length === 0 && (
+        <button className="task-card empty-state" onClick={() => go('new')}>
+          <Icon name="plus" size={24}/>
+          <b>Ersten LifeTick eintragen</b>
+        </button>
+      )}
+      {reminders.length > 0 && open.length === 0 && <div className="empty-state"><Icon name="check" size={24}/><b>Alles erledigt!</b><span>Lege über + eine neue Erinnerung an.</span></div>}
+      {completed.length > 0 && <button className="completed" onClick={() => setShowCompleted(value => !value)}>Erledigt ({completed.length})<span className={showCompleted ? 'rotate' : ''}><Icon name="chevron" size={17}/></span></button>}
     </section>
     <BottomNav active="home" go={go}/>
   </main>
@@ -456,8 +469,16 @@ function Pins({ go, notes, addNote, updateNote, deleteNote }: {
 
 export default function App() {
 const [screen, setScreen] = useState<Screen>('home')
-  const [reminders, setReminders] = useState<Reminder[]>(initialReminders)
-  const [selectedId, setSelectedId] = useState(initialReminders[0].id)
+  const [reminders, setReminders] = useState<Reminder[]>(loadReminders)
+  useEffect(() => {
+    if (!reminders.length) return
+    try {
+      localStorage.setItem(reminderKey, JSON.stringify(reminders))
+    } catch {
+      // Keep reminders usable in memory when storage is unavailable.
+    }
+  }, [reminders])
+  const [selectedId, setSelectedId] = useState<string>()
   const [notes, setNotes] = useState<PinNote[]>([
     { id: 'werkstatt', text: 'Werkstatt wegen Reifenwechsel anrufen', color: 'peach' },
     { id: 'geschenk', text: 'Geschenk für Mama besorgen', color: 'cream' },
